@@ -381,6 +381,12 @@ def _xgoduck_velocity_cfg(**kwargs):
     )
     cfg.rewards["air_time"].weight = 2.5
     cfg.rewards["foot_clearance"].weight = -10.0
+    # 2026-12-07: the deployed xgoduck-ai-0-3-9-unoq walk policy lifted the
+    # foot only ~15-20 mm (target_height=0.02), too low for steps. Raise both
+    # swing-height targets to 0.04 m on XgoDuck only; the measured peak
+    # tracks ~0.85-1.0x the target. MicroDuck keeps the base 0.02.
+    cfg.rewards["foot_clearance"].params["target_height"] = 0.04
+    cfg.rewards["foot_swing_height"].params["target_height"] = 0.04
     cfg.commands["twist"].ranges.ang_vel_z = (-1.5, 1.5)
     # One fixed point per violating servo joint, irrespective of excess distance.
     cfg.rewards["dof_pos_limits"].func = joint_pos_soft_limit_count
