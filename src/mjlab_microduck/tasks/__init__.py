@@ -387,6 +387,16 @@ def _xgoduck_velocity_cfg(**kwargs):
     # tracks ~0.85-1.0x the target. MicroDuck keeps the base 0.02.
     cfg.rewards["foot_clearance"].params["target_height"] = 0.04
     cfg.rewards["foot_swing_height"].params["target_height"] = 0.04
+    # Same reason: the shared rough terrain caps pyramid stairs at 1.5 cm
+    # (MicroDuck's lift limit). XgoDuck now lifts ~4 cm, so give it 2-4 cm
+    # stairs (curriculum ramps 2 -> 4 cm) and 2 cm grid bumps. Still
+    # XgoDuck-only: MicroDuck keeps its 1.5 cm cap.
+    if kwargs.get("rough", False):
+        _gen = cfg.scene.terrain.terrain_generator
+        _stairs = _gen.sub_terrains["pyramid_stairs"]
+        _stairs.step_height_range = (0.02, 0.04)
+        _stairs.step_width = 0.20
+        _gen.sub_terrains["random_grid"].grid_height_range = (0.0, 0.02)
     cfg.commands["twist"].ranges.ang_vel_z = (-1.5, 1.5)
     # One fixed point per violating servo joint, irrespective of excess distance.
     cfg.rewards["dof_pos_limits"].func = joint_pos_soft_limit_count
