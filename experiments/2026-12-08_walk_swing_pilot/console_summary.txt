@@ -1,0 +1,45 @@
+                          Learning iteration 7990/8000                           
+
+                               Run name: swing004_steps_pilot_v1
+                            Total steps: 392773632 
+                       Steps per second: 7431 
+                        Collection time: 6.421s 
+                          Learning time: 0.193s 
+                        Mean value loss: 0.1736
+                    Mean surrogate loss: -0.0072
+                      Mean entropy loss: -4.1617
+                            Mean reward: 97.33
+                    Mean episode length: 917.22
+                        Mean action std: 0.18
+   Episode_Reward/track_linear_velocity: 1.5640
+  Episode_Reward/track_angular_velocity: 0.1767
+                 Episode_Reward/upright: 1.4272
+                    Episode_Reward/pose: 0.4499
+            Episode_Reward/body_ang_vel: -0.1000
+        Episode_Reward/angular_momentum: -0.0000
+          Episode_Reward/dof_pos_limits: -0.0291
+          Episode_Reward/action_rate_l2: -0.9947
+                Episode_Reward/air_time: 1.1289
+          Episode_Reward/foot_clearance: -0.0755
+       Episode_Reward/foot_swing_height: -0.0291
+               Episode_Reward/foot_slip: -0.0009
+         Episode_Reward/self_collisions: 0.0000
+      Episode_Reward/head_pose_tracking: 1.5295
+      Episode_Reward/body_pose_tracking: 0.0000
+          Episode_Reward/head_pose_bias: -0.2795
+            Episode_Reward/hip_yaw_home: -0.0400
+        Episode_Metrics/mean_action_acc: 0.3625
+         Curriculum/terrain_levels/mean: 0.0020
+          Curriculum/terrain_levels/max: 1.0000
+         Curriculum/terrain_levels/flat: 0.0000
+Curriculum/terrain_levels/pyramid_stairs: 0.0000
+  Curriculum/terrain_levels/random_grid: 0.0000
+Curriculum/terrain_levels/pyramid_slope: 0.0098
+          Curriculum/action_rate_weight: -1.0000
+             Curriculum/head_pose_range: 1.4000
+             Curriculum/body_pose_range: 0.0500
+                   Curriculum/com_range: 0.0150
+              Curriculum/head_com_range: 0.0100
+       Curriculum/head_pose_bias_weight: 3.0000
+             Metrics/twist/error_vel_xy: 0.3446
+            Metrics/twist/error_vel_yaw: 2.3155
