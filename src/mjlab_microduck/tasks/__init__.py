@@ -334,6 +334,7 @@ XgoduckRlCfg = replace(
 
 from mjlab.managers import RewardTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
+from mjlab.terrains import BoxInvertedPyramidStairsTerrainCfg
 
 from .xgoduck_physics import configure_xgoduck_physics
 
@@ -373,7 +374,11 @@ def _xgoduck_velocity_cfg(**kwargs):
     cfg.rewards["track_angular_velocity"].func = microduck_mdp.track_angular_velocity_split_std
     cfg.rewards["track_angular_velocity"].params.update(std=0.48, xy_std=math.sqrt(0.5))
     cfg.rewards["track_linear_velocity"].params["std"] = 0.22
-    cfg.rewards["foot_swing_height"].weight = -0.25
+    # 2026-12-08: the 0.04 m swing target alone did not move the gait
+    # (peak stayed ~18 mm; the -0.25 term only fires at first contact).
+    # Make the lift a first-class objective so it can compete with
+    # air_time / velocity tracking.
+    cfg.rewards["foot_swing_height"].weight = -1.0
     from .xgoduck_walk_rewards import feet_air_time_centered, joint_pos_soft_limit_count
     cfg.rewards["air_time"].func = feet_air_time_centered
     cfg.rewards["air_time"].params.update(
@@ -388,14 +393,32 @@ def _xgoduck_velocity_cfg(**kwargs):
     cfg.rewards["foot_clearance"].params["target_height"] = 0.04
     cfg.rewards["foot_swing_height"].params["target_height"] = 0.04
     # Same reason: the shared rough terrain caps pyramid stairs at 1.5 cm
-    # (MicroDuck's lift limit). XgoDuck now lifts ~4 cm, so give it 2-4 cm
-    # stairs (curriculum ramps 2 -> 4 cm) and 2 cm grid bumps. Still
-    # XgoDuck-only: MicroDuck keeps its 1.5 cm cap.
+    # (MicroDuck's lift limit). XgoDuck gets 2-4 cm stairs (curriculum ramps
+    # 2 -> 4 cm) and 2 cm grid bumps. Still XgoDuck-only.
+    #
+    # 2026-12-08: use the INVERTED pyramid. The stock `pyramid_stairs` spawns
+    # on the TOP platform (origin = (num_steps+1)*step_height), so the robot
+    # only ever walks DOWN the stairs; that is why the first pilot (which also
+    # never left terrain level 0) learned no climbing. The inverted variant
+    # spawns at the pit floor (origin = -(num_steps+1)*step_height) with the
+    # steps rising outward, so forward locomotion is climbing.
     if kwargs.get("rough", False):
         _gen = cfg.scene.terrain.terrain_generator
-        _stairs = _gen.sub_terrains["pyramid_stairs"]
-        _stairs.step_height_range = (0.02, 0.04)
-        _stairs.step_width = 0.20
+        _new_sub: dict = {}
+        for _name, _sub in _gen.sub_terrains.items():
+            if _name == "pyramid_stairs":
+                _new_sub["pyramid_stairs_inv"] = BoxInvertedPyramidStairsTerrainCfg(
+                    proportion=_sub.proportion,
+                    size=_sub.size,
+                    step_height_range=(0.02, 0.04),
+                    step_width=0.20,
+                    platform_width=1.0,
+                    border_width=0.0,
+                    flat_patch_sampling=None,
+                )
+            else:
+                _new_sub[_name] = _sub
+        _gen.sub_terrains = _new_sub
         _gen.sub_terrains["random_grid"].grid_height_range = (0.0, 0.02)
     cfg.commands["twist"].ranges.ang_vel_z = (-1.5, 1.5)
     # One fixed point per violating servo joint, irrespective of excess distance.
