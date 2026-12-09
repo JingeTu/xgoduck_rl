@@ -7642,6 +7642,21 @@ def terrain_levels_stairs(
 
   terrain.update_env_origins(env_ids, move_up, move_down)
 
+  # 2026-12-09: a difficulty floor. The adaptive curriculum settled on 9 mm
+  # steps and stayed there for hours, so the robot never trains on the
+  # 13-40 mm rows at all. Raise the minimum level with training progress
+  # (one row per 2000 iterations, 24 env steps each) so the harder rows are
+  # always present; the adaptive part still decides who goes above it.
+  _steps_per_iter = 24
+  floor = 2 + int(env.common_step_counter // (2000 * _steps_per_iter))
+  floor = min(floor, 6)
+  terrain.terrain_levels[env_ids] = torch.clamp(
+    terrain.terrain_levels[env_ids], min=floor
+  )
+  terrain.env_origins[env_ids] = terrain.terrain_origins[
+    terrain.terrain_levels[env_ids], terrain.terrain_types[env_ids]
+  ]
+
   levels = terrain.terrain_levels.float()
   result: dict[str, torch.Tensor] = {
     "mean": torch.mean(levels),
