@@ -7632,11 +7632,13 @@ def terrain_levels_stairs(
   # Net displacement only says "walked across the tile" for envs that walk
   # straight; turning envs circle and cover almost nothing. rel_forward_envs
   # in the task config provides the straight-walking cohort this needs.
-  move_up = distance > tile / 3.0
+  # 2026-12-09: 2.0 m still sat just above what the robot can do on 9 mm
+  # steps (0.08 m/s x 20 s = 1.6 m), so the stairs column never left level 1.
+  move_up = distance > tile / 5.0
   command_norm = torch.norm(command[env_ids, :2], dim=1) + torch.abs(
     command[env_ids, 2]
   )
-  move_down = (distance < tile * 0.1) & (command_norm > 0.1) & ~move_up
+  move_down = (distance < tile / 15.0) & (command_norm > 0.1) & ~move_up
 
   terrain.update_env_origins(env_ids, move_up, move_down)
 

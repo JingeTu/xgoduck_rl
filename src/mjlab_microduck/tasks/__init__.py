@@ -424,7 +424,7 @@ def _xgoduck_velocity_cfg(**kwargs):
                     proportion=_sub.proportion,
                     size=_sub.size,
                     step_height_range=(0.0, 0.04),
-                    step_width=0.20,
+                    step_width=0.30,
                     platform_width=1.0,
                     border_width=0.0,
                     flat_patch_sampling=None,
