@@ -374,11 +374,15 @@ def _xgoduck_velocity_cfg(**kwargs):
     cfg.rewards["track_angular_velocity"].func = microduck_mdp.track_angular_velocity_split_std
     cfg.rewards["track_angular_velocity"].params.update(std=0.48, xy_std=math.sqrt(0.5))
     cfg.rewards["track_linear_velocity"].params["std"] = 0.22
-    # 2026-12-08: the 0.04 m swing target alone did not move the gait
-    # (peak stayed ~18 mm; the -0.25 term only fires at first contact).
-    # Make the lift a first-class objective so it can compete with
-    # air_time / velocity tracking.
-    cfg.rewards["foot_swing_height"].weight = -1.0
+    # 2026-12-09: the 0.04 m swing target with weight -1.0 still left the
+    # gait at ~18 mm peak (per-step cost ~-0.12, an order of magnitude below
+    # action_rate_l2 at -1.08). Raise it so the lift can compete.
+    cfg.rewards["foot_swing_height"].weight = -5.0
+    # Same story for the smoothness ramp: by iteration 1500 it reaches -1.0,
+    # i.e. moving the legs is punished ~10x harder than lifting them, which
+    # freezes the gait into a flat shuffle. Cap it at -0.3.
+    cfg.curriculum.pop("action_rate_weight", None)
+    cfg.rewards["action_rate_l2"].weight = -0.3
     from .xgoduck_walk_rewards import feet_air_time_centered, joint_pos_soft_limit_count
     cfg.rewards["air_time"].func = feet_air_time_centered
     cfg.rewards["air_time"].params.update(
@@ -402,15 +406,24 @@ def _xgoduck_velocity_cfg(**kwargs):
     # never left terrain level 0) learned no climbing. The inverted variant
     # spawns at the pit floor (origin = -(num_steps+1)*step_height) with the
     # steps rising outward, so forward locomotion is climbing.
+    #
+    # 2026-12-09: the curriculum never left level 0 because level 0 was
+    # already 2 cm -- the measured limit of this gait (5 mm steps pass,
+    # 10 mm barely, 20 mm is a wall). Start at 0 m (flat) and let the
+    # 10 rows ramp to 4 cm in 4.4 mm rungs. Shrink the tile 8 -> 6 m so the
+    # `move_up` bar drops from 4 m to 3 m per 20 s episode; at ~0.2 m/s the
+    # robot otherwise cannot reach it even on flat ground.
     if kwargs.get("rough", False):
         _gen = cfg.scene.terrain.terrain_generator
+        _gen.size = (6.0, 6.0)
+        cfg.scene.terrain.max_init_terrain_level = 0
         _new_sub: dict = {}
         for _name, _sub in _gen.sub_terrains.items():
             if _name == "pyramid_stairs":
                 _new_sub["pyramid_stairs_inv"] = BoxInvertedPyramidStairsTerrainCfg(
                     proportion=_sub.proportion,
                     size=_sub.size,
-                    step_height_range=(0.02, 0.04),
+                    step_height_range=(0.0, 0.04),
                     step_width=0.20,
                     platform_width=1.0,
                     border_width=0.0,
