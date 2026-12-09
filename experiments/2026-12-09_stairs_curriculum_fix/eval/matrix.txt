@@ -1,0 +1,26 @@
+Evaluation: inverted-pyramid stairs, fixed vx = 0.3 m/s, tread 0.30 m, 8 s,
+4 envs per height, net forward displacement from the spawn point (m).
+Each env starts at the pit floor; the first riser is 0.5 m ahead, the next
+one 0.8 m.
+
+ckpt       step(mm) rel_x mean                        rel_x   resets
+v5_18000        0.0       1.31 [ 1.46,  1.37,  0.97,  1.44]        0
+v5_18000        4.4       1.07 [ 0.90,  0.93,  1.19,  1.25]        0
+v5_18000        9.0       0.77 [ 1.02,  0.98,  0.83,  0.25]        0
+v5_18000       13.0       0.62 [ 0.41,  0.41,  0.92,  0.75]        0
+v5_18000       20.0       0.66 [ 0.61,  0.73,  0.93,  0.37]        1
+v5_18000       27.0       0.66 [ 0.34,  0.77,  0.68,  0.87]        1
+v6_21500        0.0       0.84 [ 0.48,  1.08,  0.74,  1.05]        0
+v6_21500        4.4       0.74 [ 0.39,  1.01,  0.63,  0.95]        0
+v6_21500        9.0       0.80 [ 0.98,  0.63,  0.94,  0.65]        0
+v6_21500       13.0       0.66 [ 0.56,  0.96,  0.49,  0.64]        0
+v6_21500       20.0       0.42 [ 0.38,  0.73,  0.08,  0.50]        0
+v6_21500       27.0       0.09 [ 0.26,  0.22, -0.00, -0.13]        1
+
+Read: 0.5 m = reached the first riser, 0.8 m = the second one. v5_18000
+clears the first step at every height but stalls before the second; v6_21500
+(forced training at 2.7 cm) is worse on flat, 4.4 mm, 20 mm and 27 mm.
+
+Swing-foot peak heights (training sensor, 10-12 s rollouts):
+  flat 34.0 mm (median over feet), 9 mm stairs 40.6 mm, 27 mm stairs 72.0 mm.
+The lift is not the limiting factor.

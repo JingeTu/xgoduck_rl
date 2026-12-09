@@ -1,0 +1,55 @@
+===== v2 =====
+last iteration: Learning iteration 13339
+               Metrics/peak_height_mean: 0.0092
+                            Mean reward: 103.07
+                    Mean episode length: 954.45
+       Episode_Reward/foot_swing_height: -0.7216
+         Curriculum/terrain_levels/mean: 0.0892
+          Curriculum/terrain_levels/max: 2.0000
+Curriculum/terrain_levels/pyramid_stairs_inv: 0.0656
+               Metrics/peak_height_mean: 0.0095
+
+===== v3 =====
+last iteration: Learning iteration 13393
+               Metrics/peak_height_mean: 0.0092
+                            Mean reward: 97.62
+                    Mean episode length: 935.27
+       Episode_Reward/foot_swing_height: -0.5538
+         Curriculum/terrain_levels/mean: 0.0188
+          Curriculum/terrain_levels/max: 2.0000
+Curriculum/terrain_levels/pyramid_stairs_inv: 0.0059
+               Metrics/peak_height_mean: 0.0093
+
+===== v4 =====
+last iteration: Learning iteration 15031
+               Metrics/peak_height_mean: 0.0110
+                            Mean reward: 97.63
+                    Mean episode length: 958.96
+       Episode_Reward/foot_swing_height: -0.5253
+         Curriculum/terrain_levels/mean: 0.5884
+          Curriculum/terrain_levels/max: 9.0000
+Curriculum/terrain_levels/pyramid_stairs_inv: 0.1641
+               Metrics/peak_height_mean: 0.0110
+
+===== v5 =====
+last iteration: Learning iteration 18042
+               Metrics/peak_height_mean: 0.0114
+                            Mean reward: 80.99
+                    Mean episode length: 889.97
+       Episode_Reward/foot_swing_height: -0.5591
+         Curriculum/terrain_levels/mean: 4.5643
+          Curriculum/terrain_levels/max: 9.0000
+Curriculum/terrain_levels/pyramid_stairs_inv: 1.8651
+               Metrics/peak_height_mean: 0.0117
+
+===== v6 =====
+last iteration: Learning iteration 21572
+               Metrics/peak_height_mean: 0.0121
+                            Mean reward: 68.51
+                    Mean episode length: 817.94
+       Episode_Reward/foot_swing_height: -0.4146
+         Curriculum/terrain_levels/mean: 6.8800
+          Curriculum/terrain_levels/max: 9.0000
+Curriculum/terrain_levels/pyramid_stairs_inv: 6.0352
+               Metrics/peak_height_mean: 0.0117
+
