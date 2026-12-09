@@ -461,7 +461,11 @@ def _xgoduck_velocity_cfg(**kwargs):
         command = cfg.commands["twist"]
         command.independent_command_fraction = 0.10
         command.rel_standing_envs = 0.10
-        command.rel_forward_envs = 0.0
+        # 40% straight-forward envs: the terrain curriculum advances on net
+        # displacement, and random yaw commands make every env circle in
+        # place, so without this cohort nothing ever walks across a tile.
+        # Also matches the deployed use: the duck is driven forward.
+        command.rel_forward_envs = 0.4
         command.rel_turn_in_place_envs = 0.0
         command.rel_backward_envs = 0.0
         command.rel_heading_envs = 0.0
