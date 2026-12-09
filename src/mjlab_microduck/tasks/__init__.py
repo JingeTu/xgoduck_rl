@@ -433,6 +433,11 @@ def _xgoduck_velocity_cfg(**kwargs):
                 _new_sub[_name] = _sub
         _gen.sub_terrains = _new_sub
         _gen.sub_terrains["random_grid"].grid_height_range = (0.0, 0.02)
+        # 2026-12-09: the stock level rule demotes on 0.5*|command|*20 s (up to
+        # 10 m at the 1 m/s command ceiling) although the robot tracks ~0.2 m/s,
+        # so the stairs column is dragged back to level 0 every reset. Use
+        # fixed bars relative to the 6 m tile instead.
+        cfg.curriculum["terrain_levels"].func = microduck_mdp.terrain_levels_stairs
     cfg.commands["twist"].ranges.ang_vel_z = (-1.5, 1.5)
     # One fixed point per violating servo joint, irrespective of excess distance.
     cfg.rewards["dof_pos_limits"].func = joint_pos_soft_limit_count

@@ -7598,3 +7598,58 @@ def reset_root_to_ground(
     root_z = int(asset.data.indexing.free_joint_q_adr[2])
     ground_z = env.scene.terrain.env_origins[env_ids, 2]
     env.sim.data.qpos[env_ids, root_z] += ground_z + clearance - bottom
+
+
+def terrain_levels_stairs(
+  env: ManagerBasedRlEnv,
+  env_ids: torch.Tensor,
+  command_name: str,
+  asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> dict[str, torch.Tensor]:
+  """Terrain curriculum with fixed distance bars instead of command-scaled ones.
+
+  mjlab's ``terrain_levels_vel`` demotes an env when it walks less than
+  ``0.5 * |command| * episode_length``. XgoDuck tracks ~0.2 m/s while the
+  command range reaches 1 m/s, so that bar is up to 10 m and almost every
+  env is demoted on every reset no matter how well it climbs -- the stairs
+  column never gets past level 0. Use fixed bars relative to the tile:
+  advance after half a tile, demote below a quarter tile. Standing envs
+  (zero command) are never demoted.
+  """
+  asset: Entity = env.scene[asset_cfg.name]
+  terrain = env.scene.terrain
+  assert terrain is not None
+  terrain_generator = terrain.cfg.terrain_generator
+  assert terrain_generator is not None
+  command = env.command_manager.get_command(command_name)
+  assert command is not None
+
+  distance = torch.norm(
+    asset.data.root_link_pos_w[env_ids, :2] - env.scene.env_origins[env_ids, :2],
+    dim=1,
+  )
+  tile = terrain_generator.size[0]
+  move_up = distance > tile * 0.5
+  command_norm = torch.norm(command[env_ids, :2], dim=1) + torch.abs(
+    command[env_ids, 2]
+  )
+  move_down = (distance < tile * 0.25) & (command_norm > 0.1) & ~move_up
+
+  terrain.update_env_origins(env_ids, move_up, move_down)
+
+  levels = terrain.terrain_levels.float()
+  result: dict[str, torch.Tensor] = {
+    "mean": torch.mean(levels),
+    "max": torch.max(levels),
+  }
+  sub_terrain_names = list(terrain_generator.sub_terrains.keys())
+  terrain_origins = terrain.terrain_origins
+  assert terrain_origins is not None
+  num_cols = terrain_origins.shape[1]
+  if num_cols == len(sub_terrain_names):
+    types = terrain.terrain_types
+    for i, name in enumerate(sub_terrain_names):
+      mask = types == i
+      if mask.any():
+        result[name] = torch.mean(levels[mask])
+  return result
